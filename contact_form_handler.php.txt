@@ -1,0 +1,52 @@
+<?php
+// Define the recipient email address (Aapka Gmail Address)
+$receiving_email_address = 'zafar64485@gmail.com';
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    // Sanitize and collect form data
+    $name = strip_tags(trim($_POST["name"]));
+    $email = filter_var(trim($_POST["email"]), FILTER_SANITIZE_EMAIL);
+    $phone = strip_tags(trim($_POST["phone"]));
+    $subject_type = strip_tags(trim($_POST["subject"]));
+    $message = trim($_POST["message"]);
+
+    // Simple validation (you can add more detailed validation)
+    if ( empty($name) OR empty($phone) OR empty($subject_type) OR empty($message) OR !filter_var($email, FILTER_VALIDATE_EMAIL) ) {
+        // Redirect to an error page or show an error message
+        http_response_code(400);
+        echo "Please complete the form and try again.";
+        exit;
+    }
+
+    // Build the email content
+    $email_subject = "ZI-ENGINEER Website Inquiry: " . $subject_type;
+    $email_content = "Name: $name\n";
+    $email_content .= "Email: $email\n";
+    $email_content .= "Phone: $phone\n";
+    $email_content .= "Subject: $subject_type\n";
+    $email_content .= "Message:\n$message\n";
+
+    // Email headers. IMPORTANT: Use a verified domain email for 'From'
+    $email_headers = "From: ZI-ENGINEER Contact <no-reply@yourdomain.com>\r\n";
+    $email_headers .= "Reply-To: $email\r\n";
+    $email_headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
+
+
+    // Send the email. Mail function needs to be configured on the server.
+    if (mail($receiving_email_address, $email_subject, $email_content, $email_headers)) {
+        // Success: Redirect to a 'Thank You' page
+        http_response_code(200);
+        // header("Location: thank_you.html"); // Create a thank_you.html page
+        echo "Thank You! Your message has been sent successfully. We will contact you shortly.";
+    } else {
+        // Failure: Show an error message
+        http_response_code(500);
+        echo "Oops! Something went wrong, and we couldn't send your message.";
+    }
+
+} else {
+    // Not a POST request, set a 403 (Forbidden) response code.
+    http_response_code(403);
+    echo "There was a problem with your submission, please try again.";
+}
+?>
